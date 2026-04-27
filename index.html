@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Gestor de Material de Carga 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Ypownut22jqoIwgLZtRFKhxK0_v4sHVUzgFBjAqNX3RDx617Ol7-9dFFQfUYb2QBKLP8J8FoTRUtOnAW72SPUXk9JFCTA8Q-Rgqy_n_Z9qioG-aP1vy8hsLOGg-P8kAJw-2pNbUrXrkxa1r4dvWvfer875kuxPZQ98vncYIGR9zWrsIcHsUlPikb91NcEPcj7Ice1V_kPXsYg-3dnb_J_ge6THcgLDmAFLTYMoOl5INvuJChW1NwhJx7xL8nHxAMZGSV8PVrqeqJDEj4Kxff7g" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ojCl4GxC_a69nuBebjkChtlHkWqzeb8FKo80g7I8_ZYurgARCOFVdOf3MYJeSYVBasUa6ufT-CP2jrkbSwtbfCjCo9jF6DmbANA9XK6x3i4-agL5m-pzdRT56fuJH9abS-vMXEHeJBLiwtDfNkXuHx0t1HyIaC4wpGGMUbT4QE69rxdseGY_0zlxQNA65e5Y43_GqpIvlnWcg7KGBttgl_CJ0Edps0L2u9HwDNJTgSgqmJEiwZKYKzpXxORCm-_P4Liq6j3xw-TuS1LRqIKO5w" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=rNA9vD2dXlP_Tm-Yu_E5MJqG_DgZPIBs9InUn7wqYOjcuLqZ8LJsfU-eQvwFNiP1CEpqVTlH-ZDjDTd5pzY9IgMZf86wFkKfYWSdZXij0Gbmj0a7Lm78IQEGlzVObioa_Zn1QJ7BoIvVC3Qszyhw29yqNPwzmsMs1tdIV9WXXBg8KCLwte7GYLSmmuCL9XdaXBCPMjO-16N7cbnJhpfXxPvZNn9l-uYmg6Qsd6dVwAI0mIAuyzf90vzLZUTpRre6cB4km40RAAQBrmHFJ1NE_A" charset="UTF-8"></script><style>
 :root {
   --bg: #edf3fb;
@@ -2652,9 +2653,53 @@ body.dark hr.sep {
   border-top-color: rgba(148, 163, 184, .25);
 }
 
+
+.supabase-sync-status {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 220;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 36px));
+  padding: 10px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  font-size: .82rem;
+  backdrop-filter: blur(12px);
+}
+.supabase-sync-status .sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+.supabase-sync-status.ok .sync-dot { background: var(--success); }
+.supabase-sync-status.warn .sync-dot { background: var(--warn); }
+.supabase-sync-status.error .sync-dot { background: var(--danger); }
+.supabase-sync-status.syncing .sync-dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+@media (max-width: 760px) {
+  .supabase-sync-status {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    justify-content: center;
+    border-radius: 16px;
+  }
+}
+
 </style>
 </head>
 <body>
+<div id="supabaseSyncStatus" class="supabase-sync-status warn" title="Status da sincronização com o Supabase"><span class="sync-dot"></span><span id="supabaseSyncStatusText">Modo local</span></div>
 <div class="app">
   <aside class="sidebar">
     <div class="sidebar-header">
@@ -3537,6 +3582,30 @@ const DESCARGA_ROWS = [];
 const TRANSFER_ROWS = [];
 const EMBEDDED_DATASET_META = {nome:'Banco padrão - Abril',dataGeracao:'2026-04-25',itens:722,totalVlAtualizado:6841140.13};
 
+// === CONFIGURAÇÃO SUPABASE ===
+// 1) Mantenha a URL abaixo.
+// 2) Substitua o texto COLE_AQUI_SUA_PUBLISHABLE_KEY pela chave que começa com sb_publishable_.
+// 3) Não use a chave sb_secret_ nem service_role neste arquivo HTML.
+const SUPABASE_URL = 'https://rwouudfjpuxkwuuwtppl.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CTkAoXAZzwOsPGAMyQa9Nw_AcYU-4VB';
+const SUPABASE_INVENTARIO_TABLE = 'inventario';
+const SUPABASE_DETENTORES_TABLE = 'detentores';
+const SUPABASE_CHANGE_LOG_TABLE = 'historico_alteracoes';
+const SUPABASE_SYNC_DEBOUNCE_MS = 900;
+const SUPABASE_CHUNK_SIZE = 250;
+let supabaseClient = null;
+let supabaseRealtimeChannel = null;
+let supabaseSyncTimer = null;
+let supabaseDetentoresSyncTimer = null;
+let supabaseChangeLogSyncTimer = null;
+let supabaseSyncInProgress = false;
+let supabaseDetentoresSyncInProgress = false;
+let supabaseChangeLogSyncInProgress = false;
+let supabaseRemoteApplying = false;
+let supabaseDetentoresRemoteApplying = false;
+let supabaseChangeLogRemoteApplying = false;
+
+
 const STORAGE_KEY = 'gestor-material-carga-2026-v60-banco-padrao-abril-20260425';
 const CHANGE_LOG_KEY = 'gestor-material-carga-2026-v60-banco-padrao-abril-change-log';
 const LOCALIZACAO_697_MIGRATION_KEY = 'gestor-material-carga-2026-v63-localizacao-697-em-branco';
@@ -3800,6 +3869,534 @@ function canonicalizeRows(rows) {
   }));
 }
 
+function setSupabaseStatus(message, mode = 'warn') {
+  const box = document.getElementById('supabaseSyncStatus');
+  const text = document.getElementById('supabaseSyncStatusText');
+  if (!box || !text) return;
+  box.classList.remove('ok', 'warn', 'error', 'syncing');
+  box.classList.add(mode);
+  text.textContent = message;
+  box.title = message;
+}
+
+function isSupabaseConfigured() {
+  return !!(
+    SUPABASE_URL &&
+    SUPABASE_PUBLISHABLE_KEY &&
+    !SUPABASE_PUBLISHABLE_KEY.includes('COLE_AQUI') &&
+    !SUPABASE_PUBLISHABLE_KEY.includes('sb_secret_') &&
+    window.supabase &&
+    typeof window.supabase.createClient === 'function'
+  );
+}
+
+function getSupabaseClient() {
+  if (!isSupabaseConfigured()) return null;
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+  return supabaseClient;
+}
+
+function asDbNumber(value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  const normalized = String(value).trim().replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function rowToSupabaseRecord(row) {
+  const safe = row || {};
+  return {
+    id: String(safe._id || `row-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+    row_index: Number.parseInt(safe.__rowIndex ?? safe.row_index ?? safe.ordem ?? 0, 10) || null,
+    dependencia: String(safe.dependencia ?? '').trim(),
+    ordem: Number.parseInt(safe.ordem ?? 0, 10) || null,
+    bmp: String(safe.bmp ?? '').trim(),
+    nomenclatura: String(safe.nomenclatura ?? '').trim(),
+    secao_atual: String(safe.secaoAtual ?? safe.secao_atual ?? '').trim(),
+    localizacao: String(safe.localizacao ?? '').trim(),
+    status: String(safe.status ?? '').trim(),
+    valor_liquido: asDbNumber(safe.valorLiquido ?? safe.valor_liquido),
+    valor_atualizado: asDbNumber(safe.valorAtualizado ?? safe.valor_atualizado),
+    data: String(safe.data ?? '').trim(),
+    hora: String(safe.hora ?? '').trim(),
+    classe: String(safe.classe ?? '').trim(),
+    conta: String(safe.conta ?? '').trim(),
+    descricao_conta: String(safe.descricaoConta ?? safe.descricao_conta ?? '').trim(),
+    qtd: asDbNumber(safe.qtd),
+    situacao_patrimonial: String(safe.situacaoPatrimonial ?? safe.situacao_patrimonial ?? '').trim(),
+    deprec_acum: asDbNumber(safe.deprecAcum ?? safe.deprec_acum),
+    vl_liquido_original: asDbNumber(safe.vlLiquidoOriginal ?? safe.vl_liquido_original),
+    informatica: String(safe.informatica ?? '').trim(),
+    observacoes: String(safe.observacoes ?? safe.observacao ?? '').trim(),
+    fotos: normalizePhotos(safe.fotos),
+    updated_at: new Date().toISOString()
+  };
+}
+
+function supabaseRecordToRow(record) {
+  const safe = record || {};
+  return canonicalizeRows([{
+    _id: safe.id,
+    __rowIndex: safe.row_index,
+    dependencia: safe.dependencia || '',
+    ordem: safe.ordem,
+    bmp: safe.bmp || '',
+    nomenclatura: safe.nomenclatura || '',
+    secaoAtual: safe.secao_atual || '',
+    localizacao: safe.localizacao || '',
+    status: safe.status || '',
+    valorLiquido: Number(safe.valor_liquido || 0),
+    valorAtualizado: Number(safe.valor_atualizado || 0),
+    data: safe.data || '',
+    hora: safe.hora || '',
+    classe: safe.classe || '',
+    conta: safe.conta || '',
+    descricaoConta: safe.descricao_conta || '',
+    qtd: Number(safe.qtd || 0),
+    situacaoPatrimonial: safe.situacao_patrimonial || '',
+    deprecAcum: Number(safe.deprec_acum || 0),
+    vlLiquidoOriginal: Number(safe.vl_liquido_original || 0),
+    informatica: safe.informatica || '',
+    observacoes: safe.observacoes || '',
+    fotos: safe.fotos || []
+  }])[0];
+}
+
+function detentorToSupabaseRecord(detentor) {
+  const safe = detentor || {};
+  return {
+    id: String(safe._id || `detentor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+    nome: String(safe.nome ?? '').trim(),
+    funcao: String(safe.funcao ?? '').trim(),
+    contato: String(safe.contato ?? '').trim(),
+    observacoes_resumo: String(safe.observacoesResumo ?? safe.observacoes_resumo ?? '').trim(),
+    observacoes: String(safe.observacoes ?? '').trim(),
+    secoes: uniqueSorted(safe.secoes || []),
+    dependencias: uniqueSorted(safe.dependencias || []),
+    created_at: safe.createdAt || safe.created_at || new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+}
+
+function supabaseRecordToDetentor(record) {
+  const safe = record || {};
+  return canonicalizeDetentores([{
+    _id: safe.id,
+    nome: safe.nome || '',
+    funcao: safe.funcao || '',
+    contato: safe.contato || '',
+    observacoesResumo: safe.observacoes_resumo || '',
+    observacoes: safe.observacoes || '',
+    secoes: safe.secoes || [],
+    dependencias: safe.dependencias || [],
+    createdAt: safe.created_at || new Date().toISOString(),
+    updatedAt: safe.updated_at || safe.created_at || new Date().toISOString()
+  }])[0];
+}
+
+function normalizeChangeLogEntries(entries) {
+  return (Array.isArray(entries) ? entries : [])
+    .filter(Boolean)
+    .map((entry, index) => ({
+      id: String(entry.id || `log-${Date.now()}-${index + 1}-${Math.random().toString(36).slice(2, 8)}`),
+      timestamp: entry.timestamp || entry.created_at || new Date().toISOString(),
+      actionType: String(entry.actionType || entry.action_type || 'edicao'),
+      actionLabel: String(entry.actionLabel || entry.action_label || ''),
+      details: Array.isArray(entry.details) ? entry.details : [],
+      ...entry
+    }))
+    .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+    .slice(0, CHANGE_LOG_LIMIT);
+}
+
+function changeLogEntryToSupabaseRecord(entry) {
+  const safe = entry || {};
+  const timestamp = safe.timestamp || new Date().toISOString();
+  const payload = { ...safe, timestamp };
+  return {
+    id: String(safe.id || `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+    timestamp,
+    action_type: String(safe.actionType || safe.action_type || 'edicao'),
+    action_label: String(safe.actionLabel || safe.action_label || ''),
+    note: String(safe.note || ''),
+    details: Array.isArray(safe.details) ? safe.details : [],
+    summary: safe.summary && typeof safe.summary === 'object' ? safe.summary : {},
+    payload,
+    created_at: timestamp
+  };
+}
+
+function supabaseRecordToChangeLogEntry(record) {
+  const safe = record || {};
+  const payload = safe.payload && typeof safe.payload === 'object' ? safe.payload : {};
+  return normalizeChangeLogEntries([{
+    ...payload,
+    id: safe.id || payload.id,
+    timestamp: safe.timestamp || payload.timestamp || safe.created_at,
+    actionType: safe.action_type || payload.actionType || 'edicao',
+    actionLabel: safe.action_label || payload.actionLabel || '',
+    note: safe.note || payload.note || '',
+    details: Array.isArray(safe.details) ? safe.details : (Array.isArray(payload.details) ? payload.details : []),
+    summary: safe.summary && typeof safe.summary === 'object' ? safe.summary : (payload.summary || {})
+  }])[0];
+}
+
+function chunkArray(items, size = SUPABASE_CHUNK_SIZE) {
+  const chunks = [];
+  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
+  return chunks;
+}
+
+async function fetchRowsFromSupabase() {
+  const client = getSupabaseClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from(SUPABASE_INVENTARIO_TABLE)
+    .select('*')
+    .order('row_index', { ascending: true, nullsFirst: false })
+    .order('bmp', { ascending: true, nullsFirst: false });
+
+  if (error) throw error;
+  return canonicalizeRows((data || []).map(supabaseRecordToRow));
+}
+
+async function upsertRowsToSupabase(rows) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const payload = canonicalizeRows(rows).map(rowToSupabaseRecord);
+  for (const chunk of chunkArray(payload)) {
+    const { error } = await client
+      .from(SUPABASE_INVENTARIO_TABLE)
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) throw error;
+  }
+}
+
+async function deleteMissingRowsFromSupabase(rows) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const localIds = new Set(canonicalizeRows(rows).map(row => String(row._id)));
+  const { data, error } = await client
+    .from(SUPABASE_INVENTARIO_TABLE)
+    .select('id');
+  if (error) throw error;
+
+  const missingIds = (data || [])
+    .map(item => String(item.id || ''))
+    .filter(id => id && !localIds.has(id));
+
+  for (const chunk of chunkArray(missingIds, SUPABASE_CHUNK_SIZE)) {
+    if (!chunk.length) continue;
+    const { error: deleteError } = await client
+      .from(SUPABASE_INVENTARIO_TABLE)
+      .delete()
+      .in('id', chunk);
+    if (deleteError) throw deleteError;
+  }
+}
+
+async function fetchDetentoresFromSupabase() {
+  const client = getSupabaseClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from(SUPABASE_DETENTORES_TABLE)
+    .select('*')
+    .order('nome', { ascending: true, nullsFirst: false });
+
+  if (error) throw error;
+  return canonicalizeDetentores((data || []).map(supabaseRecordToDetentor));
+}
+
+async function upsertDetentoresToSupabase(detentores) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const payload = canonicalizeDetentores(detentores).map(detentorToSupabaseRecord);
+  for (const chunk of chunkArray(payload)) {
+    if (!chunk.length) continue;
+    const { error } = await client
+      .from(SUPABASE_DETENTORES_TABLE)
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) throw error;
+  }
+}
+
+async function deleteMissingDetentoresFromSupabase(detentores) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const localIds = new Set(canonicalizeDetentores(detentores).map(detentor => String(detentor._id)));
+  const { data, error } = await client
+    .from(SUPABASE_DETENTORES_TABLE)
+    .select('id');
+  if (error) throw error;
+
+  const missingIds = (data || [])
+    .map(item => String(item.id || ''))
+    .filter(id => id && !localIds.has(id));
+
+  for (const chunk of chunkArray(missingIds, SUPABASE_CHUNK_SIZE)) {
+    if (!chunk.length) continue;
+    const { error: deleteError } = await client
+      .from(SUPABASE_DETENTORES_TABLE)
+      .delete()
+      .in('id', chunk);
+    if (deleteError) throw deleteError;
+  }
+}
+
+async function fetchChangeLogFromSupabase() {
+  const client = getSupabaseClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from(SUPABASE_CHANGE_LOG_TABLE)
+    .select('*')
+    .order('timestamp', { ascending: false, nullsFirst: false })
+    .limit(CHANGE_LOG_LIMIT);
+
+  if (error) throw error;
+  return normalizeChangeLogEntries((data || []).map(supabaseRecordToChangeLogEntry));
+}
+
+async function upsertChangeLogToSupabase(entries) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const payload = normalizeChangeLogEntries(entries).map(changeLogEntryToSupabaseRecord);
+  for (const chunk of chunkArray(payload)) {
+    if (!chunk.length) continue;
+    const { error } = await client
+      .from(SUPABASE_CHANGE_LOG_TABLE)
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) throw error;
+  }
+}
+
+async function syncDetentoresToSupabase() {
+  if (supabaseDetentoresRemoteApplying) return;
+  const client = getSupabaseClient();
+  if (!client) return;
+  if (supabaseDetentoresSyncInProgress) return;
+
+  supabaseDetentoresSyncInProgress = true;
+  setSupabaseStatus('Sincronizando detentores...', 'syncing');
+  try {
+    state.detentores = canonicalizeDetentores(state.detentores);
+    await upsertDetentoresToSupabase(state.detentores);
+    await deleteMissingDetentoresFromSupabase(state.detentores);
+    setSupabaseStatus(`Supabase conectado • ${formatNumber(state.rows.length)} item(ns) • ${formatNumber(state.detentores.length)} detentor(es)`, 'ok');
+  } catch (error) {
+    console.error('Erro ao sincronizar detentores com Supabase:', error);
+    setSupabaseStatus('Erro ao sincronizar detentores. Verifique tabela, RLS e conexão.', 'error');
+  } finally {
+    supabaseDetentoresSyncInProgress = false;
+  }
+}
+
+async function syncChangeLogToSupabase() {
+  if (supabaseChangeLogRemoteApplying) return;
+  const client = getSupabaseClient();
+  if (!client) return;
+  if (supabaseChangeLogSyncInProgress) return;
+
+  supabaseChangeLogSyncInProgress = true;
+  setSupabaseStatus('Sincronizando histórico...', 'syncing');
+  try {
+    state.changeLog = normalizeChangeLogEntries(state.changeLog);
+    await upsertChangeLogToSupabase(state.changeLog);
+    setSupabaseStatus(`Supabase conectado • ${formatNumber(state.rows.length)} item(ns) • histórico online`, 'ok');
+  } catch (error) {
+    console.error('Erro ao sincronizar histórico com Supabase:', error);
+    setSupabaseStatus('Erro ao sincronizar histórico. Verifique tabela, RLS e conexão.', 'error');
+  } finally {
+    supabaseChangeLogSyncInProgress = false;
+  }
+}
+
+function scheduleSupabaseDetentoresSync() {
+  if (!isSupabaseConfigured() || supabaseDetentoresRemoteApplying) return;
+  clearTimeout(supabaseDetentoresSyncTimer);
+  supabaseDetentoresSyncTimer = setTimeout(syncDetentoresToSupabase, SUPABASE_SYNC_DEBOUNCE_MS);
+}
+
+function scheduleSupabaseChangeLogSync() {
+  if (!isSupabaseConfigured() || supabaseChangeLogRemoteApplying) return;
+  clearTimeout(supabaseChangeLogSyncTimer);
+  supabaseChangeLogSyncTimer = setTimeout(syncChangeLogToSupabase, SUPABASE_SYNC_DEBOUNCE_MS);
+}
+
+function saveDetentoresLocalOnly() {
+  try {
+    localStorage.setItem(DETENTORES_KEY, JSON.stringify(canonicalizeDetentores(state.detentores)));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function saveChangeLogLocalOnly() {
+  try {
+    localStorage.setItem(CHANGE_LOG_KEY, JSON.stringify(normalizeChangeLogEntries(state.changeLog)));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function syncRowsToSupabase() {
+  if (supabaseRemoteApplying) return;
+  const client = getSupabaseClient();
+  if (!client) {
+    setSupabaseStatus('Modo local: configure a Publishable key no arquivo', 'warn');
+    return;
+  }
+  if (supabaseSyncInProgress) return;
+
+  supabaseSyncInProgress = true;
+  setSupabaseStatus('Sincronizando com Supabase...', 'syncing');
+  try {
+    state.rows = canonicalizeRows(state.rows);
+    await upsertRowsToSupabase(state.rows);
+    await deleteMissingRowsFromSupabase(state.rows);
+    setSupabaseStatus(`Supabase conectado • ${formatNumber(state.rows.length)} item(ns) sincronizado(s)`, 'ok');
+  } catch (error) {
+    console.error('Erro ao sincronizar com Supabase:', error);
+    setSupabaseStatus('Erro ao sincronizar com Supabase. Verifique RLS, chave e conexão.', 'error');
+  } finally {
+    supabaseSyncInProgress = false;
+  }
+}
+
+function scheduleSupabaseRowsSync() {
+  if (!isSupabaseConfigured() || supabaseRemoteApplying) return;
+  clearTimeout(supabaseSyncTimer);
+  supabaseSyncTimer = setTimeout(syncRowsToSupabase, SUPABASE_SYNC_DEBOUNCE_MS);
+}
+
+function saveRowsLocalOnly() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(canonicalizeRows(state.rows)));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function listenSupabaseRealtime() {
+  const client = getSupabaseClient();
+  if (!client || supabaseRealtimeChannel) return;
+
+  supabaseRealtimeChannel = client
+    .channel('gestor-material-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: SUPABASE_INVENTARIO_TABLE },
+      async () => {
+        if (supabaseSyncInProgress) return;
+        supabaseRemoteApplying = true;
+        setSupabaseStatus('Atualização de inventário recebida...', 'syncing');
+        try {
+          state.rows = await fetchRowsFromSupabase();
+          saveRowsLocalOnly();
+          clearBatchSelection();
+          render();
+          setSupabaseStatus(`Supabase atualizado • ${formatNumber(state.rows.length)} item(ns)`, 'ok');
+        } catch (error) {
+          console.error('Erro ao receber atualização do inventário:', error);
+          setSupabaseStatus('Erro ao receber atualização do inventário.', 'error');
+        } finally {
+          supabaseRemoteApplying = false;
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: SUPABASE_DETENTORES_TABLE },
+      async () => {
+        if (supabaseDetentoresSyncInProgress) return;
+        supabaseDetentoresRemoteApplying = true;
+        setSupabaseStatus('Atualização de detentores recebida...', 'syncing');
+        try {
+          state.detentores = await fetchDetentoresFromSupabase();
+          saveDetentoresLocalOnly();
+          render();
+          setSupabaseStatus(`Detentores atualizados • ${formatNumber(state.detentores.length)} registro(s)`, 'ok');
+        } catch (error) {
+          console.error('Erro ao receber atualização de detentores:', error);
+          setSupabaseStatus('Erro ao receber atualização de detentores.', 'error');
+        } finally {
+          supabaseDetentoresRemoteApplying = false;
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: SUPABASE_CHANGE_LOG_TABLE },
+      async () => {
+        if (supabaseChangeLogSyncInProgress) return;
+        supabaseChangeLogRemoteApplying = true;
+        setSupabaseStatus('Atualização de histórico recebida...', 'syncing');
+        try {
+          state.changeLog = await fetchChangeLogFromSupabase();
+          saveChangeLogLocalOnly();
+          populateHistoryFilterOptions();
+          renderChangeLog();
+          setSupabaseStatus(`Histórico atualizado • ${formatNumber(state.changeLog.length)} lançamento(s)`, 'ok');
+        } catch (error) {
+          console.error('Erro ao receber atualização do histórico:', error);
+          setSupabaseStatus('Erro ao receber atualização do histórico.', 'error');
+        } finally {
+          supabaseChangeLogRemoteApplying = false;
+        }
+      }
+    )
+    .subscribe(status => {
+      if (status === 'SUBSCRIBED') {
+        setSupabaseStatus(`Supabase conectado • ${formatNumber(state.rows.length)} item(ns)`, 'ok');
+      }
+    });
+}
+
+async function bootstrapSupabase() {
+  if (!isSupabaseConfigured()) {
+    setSupabaseStatus('Modo local: cole a Publishable key no arquivo para ativar o Supabase', 'warn');
+    return;
+  }
+
+  setSupabaseStatus('Conectando ao Supabase...', 'syncing');
+  try {
+    const remoteRows = await fetchRowsFromSupabase();
+    if (remoteRows.length) {
+      state.rows = canonicalizeRows(remoteRows);
+      saveRowsLocalOnly();
+      setSupabaseStatus(`Base carregada do Supabase • ${formatNumber(state.rows.length)} item(ns)`, 'ok');
+    } else {
+      await upsertRowsToSupabase(state.rows);
+      await deleteMissingRowsFromSupabase(state.rows);
+      setSupabaseStatus(`Base inicial enviada ao Supabase • ${formatNumber(state.rows.length)} item(ns)`, 'ok');
+    }
+    const remoteDetentores = await fetchDetentoresFromSupabase();
+    if (remoteDetentores.length) {
+      state.detentores = canonicalizeDetentores(remoteDetentores);
+      saveDetentoresLocalOnly();
+    } else if (state.detentores.length) {
+      await upsertDetentoresToSupabase(state.detentores);
+      await deleteMissingDetentoresFromSupabase(state.detentores);
+    }
+
+    const remoteChangeLog = await fetchChangeLogFromSupabase();
+    if (remoteChangeLog.length) {
+      state.changeLog = normalizeChangeLogEntries(remoteChangeLog);
+      saveChangeLogLocalOnly();
+    } else if (state.changeLog.length) {
+      await upsertChangeLogToSupabase(state.changeLog);
+    }
+
+    listenSupabaseRealtime();
+    render();
+  } catch (error) {
+    console.error('Falha ao iniciar Supabase:', error);
+    setSupabaseStatus('Falha ao conectar Supabase. Verifique chave, RLS e tabela.', 'error');
+  }
+}
+
 
 function clearLegacyLocalizacao697Rows(rows) {
   const normalized = canonicalizeRows(rows);
@@ -3837,6 +4434,7 @@ function saveRows() {
   state.rows = canonicalizeRows(state.rows);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rows));
+    scheduleSupabaseRowsSync();
     return true;
   } catch (error) {
     console.error(error);
@@ -3880,6 +4478,7 @@ function loadDetentores() {
 function saveDetentores() {
   state.detentores = canonicalizeDetentores(state.detentores);
   localStorage.setItem(DETENTORES_KEY, JSON.stringify(state.detentores));
+  scheduleSupabaseDetentoresSync();
 }
 
 function loadChangeLog() {
@@ -3894,7 +4493,9 @@ function loadChangeLog() {
 }
 
 function saveChangeLog() {
+  state.changeLog = normalizeChangeLogEntries(state.changeLog);
   localStorage.setItem(CHANGE_LOG_KEY, JSON.stringify(state.changeLog));
+  scheduleSupabaseChangeLogSync();
 }
 
 function loadShowAllRows() {
@@ -6671,7 +7272,7 @@ function attachEvents() {
     }
     const selected = getSelectedRow();
     if (!selected) return;
-    const ok = confirm(`Excluir o BMP ${selected.bmp} da base local?`);
+    const ok = confirm(`Excluir o BMP ${selected.bmp} da base?`);
     if (!ok) return;
     pushHistory(`exclusão do BMP ${selected.bmp}`);
     registerChange({
@@ -6679,7 +7280,7 @@ function attachEvents() {
       actionLabel: 'Exclusão',
       recordId: selected._id,
       recordLabel: getRowSummary(selected),
-      note: 'Registro removido manualmente da base local.',
+      note: 'Registro removido manualmente da base.',
       details: TRACKED_FIELDS.map(field => ({
         label: FIELD_LABELS[field] || field,
         before: normalizeAuditValue(selected[field]),
@@ -6841,7 +7442,7 @@ function attachEvents() {
         actionLabel: 'Inclusão',
         recordId: payload._id,
         recordLabel: getRowSummary(payload),
-        note: 'Novo registro incluído manualmente na base local.',
+        note: 'Novo registro incluído manualmente na base.',
         details: TRACKED_FIELDS.map(field => ({
           label: FIELD_LABELS[field] || field,
           before: '',
@@ -7025,7 +7626,7 @@ function attachEvents() {
 
   const resetBtn = document.getElementById('resetBtn');
   if (resetBtn) resetBtn.addEventListener('click', () => {
-    const ok = confirm('Restaurar a base original carregada da planilha e apagar as alterações locais?');
+    const ok = confirm('Restaurar a base original carregada da planilha e sincronizar essa versão com o Supabase?');
     if (!ok) return;
     const beforeRows = clone(state.rows);
     pushHistory('restauração da base original');
@@ -7035,7 +7636,7 @@ function attachEvents() {
       actionType: 'restauracao',
       actionLabel: 'Restaurar base original',
       recordLabel: 'Base de dados completa',
-      note: 'A base local foi restaurada para a versão original carregada da planilha.',
+      note: 'A base foi restaurada para a versão original carregada da planilha.',
       summary
     });
     state.selectedId = null;
@@ -7294,6 +7895,7 @@ attachEvents();
 setSidebarCollapsed(loadSidebarPreference());
 syncResponsiveUI();
 render();
+bootstrapSupabase();
 </script>
 </body>
 </html>
